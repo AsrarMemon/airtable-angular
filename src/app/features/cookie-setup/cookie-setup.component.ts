@@ -59,10 +59,10 @@ export class CookieSetupComponent {
     }
 
     // If MFA is required but not provided, show error
-    if (this.mfaRequired && !this.mfaCode) {
-      this.snackBar.open('Please enter the MFA code', 'Close', { duration: 3000 });
-      return;
-    }
+    // if (this.mfaRequired && !this.mfaCode) {
+    //   this.snackBar.open('Please enter the MFA code', 'Close', { duration: 3000 });
+    //   return;
+    // }
 
     this.settingCookies = true;
     const data: any = { email: this.cookieEmail, password: this.cookiePassword };
@@ -96,11 +96,31 @@ export class CookieSetupComponent {
         this.snackBar.open(response?.message || 'Login response received', 'Close', { duration: 3000 });
       },
       error: (err) => {
+        console.log(err)
+        debugger
         this.settingCookies = false;
-        this.cookieValidationStatus = { isValid: false, message: err?.error?.message || 'Login failed' };
-        this.snackBar.open('Failed to login and save cookies', 'Close', { duration: 5000 });
+        const msg = this.extractErrorMessage(err);
+        this.cookieValidationStatus = { isValid: false, message: msg };
+        this.snackBar.open(msg || 'Failed to login and save cookies', 'Close', { duration: 5000 });
       }
     });
+  }
+
+  private extractErrorMessage(err: any): string {
+    if (!err) return 'Login failed';
+    // If backend returned a plain string in `error`
+    if (typeof err === 'string') return err;
+    if (typeof err.error === 'string') return err.error;
+     if (err.error && err.error.error && typeof err.error.error === 'string') return err.error.error;
+    // Common case: { error: { message: '...' } }
+    if (err.error && typeof err.error === 'object' && err.error.message) return err.error.message;
+    // Fallback to top-level message
+    if (err.message) return err.message;
+    try {
+      return JSON.stringify(err);
+    } catch (_) {
+      return 'Login failed';
+    }
   }
 
   validateCookies() {

@@ -22,7 +22,7 @@ export class RevisionHistoryDialogComponent {
 
   constructor(
     public dialogRef: MatDialogRef<RevisionHistoryDialogComponent>,
-    @Inject(MAT_DIALOG_DATA) public data: {
+    @Inject(MAT_DIALOG_DATA) public data?: {
       recordId?: string;
       airtableRecordId?: string;
       lastScraped?: string | Date;

@@ -20,7 +20,7 @@
       <input matInput [(ngModel)]="cookiePassword" type="password">
     </mat-form-field>
 
-    <mat-form-field appearance="outline" style="width:100%;" *ngIf="mfaRequired">
+    <mat-form-field appearance="outline" style="width:100%;">
       <mat-label>MFA Code (optional)</mat-label>
       <input matInput [(ngModel)]="mfaCode" placeholder="6-digit code">
     </mat-form-field>

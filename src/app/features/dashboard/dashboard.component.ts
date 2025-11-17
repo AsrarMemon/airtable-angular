@@ -41,7 +41,7 @@ ModuleRegistry.registerModules([AllCommunityModule]);
     MatProgressSpinnerModule,
     MatSnackBarModule,
     AgGridAngular,
-    RevisionHistoryDialogComponent
+    
   ],
   templateUrl: './dashboard.component.html',
   styleUrls: ['./dashboard.component.scss']

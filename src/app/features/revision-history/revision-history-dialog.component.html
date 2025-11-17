@@ -18,7 +18,7 @@
 
     <div class="upgrade-banner" *ngIf="data?.lastScraped">
       <mat-icon class="upgrade-icon">history</mat-icon>
-      <span>Last scraped: {{ data.lastScraped | date:'short' }}</span>
+      <span>Last scraped: {{ data?.lastScraped | date:'short' }}</span>
     </div>
 
     <!-- Timeline -->
