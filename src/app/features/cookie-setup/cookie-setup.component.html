@@ -1,0 +1,44 @@
+<mat-toolbar color="primary">
+  <button mat-icon-button (click)="goBack()">
+    <mat-icon>arrow_back</mat-icon>
+  </button>
+  <span>Cookie Setup</span>
+  <span class="spacer"></span>
+</mat-toolbar>
+
+<mat-card class="cookie-card">
+  <mat-card-content>
+    <p>Login with your Airtable credentials (email & password). If MFA is required, enter the code and try again.</p>
+
+    <mat-form-field appearance="outline" style="width:100%;">
+      <mat-label>Email</mat-label>
+      <input matInput [(ngModel)]="cookieEmail" type="email">
+    </mat-form-field>
+
+    <mat-form-field appearance="outline" style="width:100%;">
+      <mat-label>Password</mat-label>
+      <input matInput [(ngModel)]="cookiePassword" type="password">
+    </mat-form-field>
+
+    <mat-form-field appearance="outline" style="width:100%;" *ngIf="mfaRequired">
+      <mat-label>MFA Code (optional)</mat-label>
+      <input matInput [(ngModel)]="mfaCode" placeholder="6-digit code">
+    </mat-form-field>
+
+    <div class="button-row">
+      <button mat-raised-button color="primary" (click)="loginAndStoreCookies()" [disabled]="settingCookies">
+        <mat-icon>login</mat-icon>
+        {{ settingCookies ? 'Logging in...' : 'Login & Store Cookies' }}
+      </button>
+      <button mat-raised-button color="accent" (click)="validateCookies()" style="margin-left:8px;">
+        <mat-icon>verified</mat-icon>
+        Validate Cookies
+      </button>
+    </div>
+
+    <div *ngIf="cookieValidationStatus" class="status">
+      <mat-icon>{{ cookieValidationStatus.isValid ? 'check_circle' : 'error' }}</mat-icon>
+      {{ cookieValidationStatus.message }}
+    </div>
+  </mat-card-content>
+</mat-card>

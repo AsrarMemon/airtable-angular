@@ -1,0 +1,172 @@
+<mat-toolbar color="primary">
+    <span>Airtable Integration Dashboard</span>
+    <span class="spacer"></span>
+    <button mat-button (click)="goToCookies()">
+        <mat-icon>cookie</mat-icon>
+        Cookie Setup
+    </button>
+    <button mat-icon-button (click)="logout()">
+        <mat-icon>logout</mat-icon>
+    </button>
+</mat-toolbar>
+
+<div class="container">
+    <!-- Cookie Management moved to separate component at /cookies-setup -->
+
+    <mat-card class="selection-card">
+        <mat-card-content>
+            <div *ngIf="loadingBases" class="loading-message">
+                <mat-spinner diameter="30"></mat-spinner>
+                <span>Loading bases...</span>
+            </div>
+            <div class="selection-row" *ngIf="!loadingBases">
+                <mat-form-field appearance="outline">
+                    <mat-label>Select Base (Project)</mat-label>
+                    <mat-select [(ngModel)]="selectedBase" (selectionChange)="onBaseChange()">
+                        <mat-option *ngFor="let base of bases" [value]="base">
+                            {{ base.name }}
+                        </mat-option>
+                    </mat-select>
+                </mat-form-field>
+
+                <mat-form-field appearance="outline" *ngIf="selectedBase">
+                    <mat-label>Select Table</mat-label>
+                    <mat-select [(ngModel)]="selectedTable" (selectionChange)="onTableChange()">
+                        <mat-option *ngFor="let table of tables" [value]="table">
+                            {{ table.name }}
+                        </mat-option>
+                    </mat-select>
+                </mat-form-field>
+
+                <mat-form-field appearance="outline" *ngIf="(organizations?.length || 0) > 0">
+                    <mat-label>Select Organization</mat-label>
+                    <mat-select [(ngModel)]="selectedEnterpriseId"
+                        (selectionChange)="fetchOrgUsers(selectedEnterpriseId)">
+                        <mat-option *ngFor="let org of organizations" [value]="org.id || org.enterpriseAccountId">
+                            {{ org.name || org.title || (org.id || org.enterpriseAccountId) }}
+                        </mat-option>
+                    </mat-select>
+                </mat-form-field>
+
+                <button mat-raised-button color="primary" *ngIf="selectedBase && selectedTable" (click)="syncData()"
+                    [disabled]="syncing">
+                    <mat-icon>sync</mat-icon>
+                    Sync to MongoDB
+                </button>
+
+                <button mat-raised-button color="warn" *ngIf="storedUserId" (click)="fetchOrgUsers()"
+                    style="margin-left:8px;">
+                    <mat-icon>group</mat-icon>
+                    Fetch Org Users
+                </button>
+
+                <button mat-raised-button color="accent" *ngIf="selectedBase && selectedTable"
+                    (click)="startBulkScraping()" [disabled]="scraping || !storedUserId">
+                    <mat-icon>history</mat-icon>
+                    Fetch Revision History
+                </button>
+            </div>
+
+            <div *ngIf="scrapingProgress" class="scraping-progress">
+                <p>Scraping Progress: {{ scrapingProgress.processed }} / {{ scrapingProgress.total }}</p>
+                <p>Successful: {{ scrapingProgress.successful }}, Failed: {{ scrapingProgress.failed }}</p>
+            </div>
+        </mat-card-content>
+    </mat-card>
+    <mat-card *ngIf="!selectedBase" class="no-selection-card">
+        <mat-card-content>
+            <div class="no-data">
+                <div class="illustration" aria-hidden="true">
+                    <svg width="140" height="100" viewBox="0 0 140 100" xmlns="http://www.w3.org/2000/svg" role="img">
+                        <rect x="0" y="0" width="140" height="100" rx="8" fill="#f8fafc" />
+                        <g transform="translate(18,18)">
+                            <rect x="0" y="0" width="104" height="44" rx="6" fill="#fff" stroke="#e6eefb" />
+                            <rect x="6" y="8" width="36" height="8" rx="4" fill="#eef4ff" />
+                            <rect x="6" y="24" width="92" height="8" rx="4" fill="#f1f6ff" />
+                        </g>
+                    </svg>
+                </div>
+                <div class="no-data-text">
+                    <h3>No base selected</h3>
+                    <p class="muted">Select a Base (project) from the dropdown to begin. If you don't see any bases, try
+                        refreshing the list or setting up cookies.</p>
+                    <div class="actions">
+                        <button mat-raised-button color="primary" (click)="refreshBases()">
+                            <mat-icon>refresh</mat-icon>
+                            Refresh Bases
+                        </button>
+                        <button mat-stroked-button color="accent" style="margin-left:8px;" (click)="goToCookies()">
+                            <mat-icon>cookie</mat-icon>
+                            Cookie Setup
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </mat-card-content>
+    </mat-card>
+
+
+
+    <mat-card *ngIf="loading" class="loading-card">
+        <mat-spinner></mat-spinner>
+        <p>Loading data...</p>
+    </mat-card>
+
+    <mat-card *ngIf="!loading && records.length > 0" class="grid-card">
+        <mat-card-header>
+            <mat-card-title>
+                Records ({{ records.length }})
+                <button mat-button color="primary" *ngIf="hasMore" (click)="loadMore()" [disabled]="loadingMore">
+                    <mat-icon>refresh</mat-icon>
+                    Load More
+                </button>
+            </mat-card-title>
+        </mat-card-header>
+        <mat-card-content>
+            <div class="grid-wrapper">
+                <ag-grid-angular style="width: 100%; height: 600px;" class="ag-theme-material" [rowData]="gridData"
+                            [columnDefs]="columnDefs" [defaultColDef]="defaultColDef" [pagination]="true"
+                            [paginationPageSize]="20" (rowClicked)="onRowClicked($event)">
+                </ag-grid-angular>
+            </div>
+        </mat-card-content>
+    </mat-card>
+
+    <mat-card *ngIf="!loading && records.length === 0 && selectedTable" class="no-data-card">
+        <mat-card-content>
+            <div class="no-data">
+                <!-- Inline SVG illustration to avoid external assets -->
+                <div class="illustration" aria-hidden="true">
+                    <svg width="160" height="120" viewBox="0 0 160 120" xmlns="http://www.w3.org/2000/svg" role="img">
+                        <rect x="0" y="0" width="160" height="120" rx="8" fill="#f5f7fb" />
+                        <g transform="translate(20,20)">
+                            <rect x="0" y="0" width="120" height="60" rx="6" fill="#fff" stroke="#e0e6f0" />
+                            <circle cx="12" cy="12" r="8" fill="#e8eefb" />
+                            <rect x="28" y="8" width="70" height="8" rx="4" fill="#e8eefb" />
+                            <rect x="0" y="36" width="36" height="8" rx="4" fill="#f0f4fb" />
+                            <rect x="44" y="36" width="76" height="8" rx="4" fill="#f0f4fb" />
+                        </g>
+                    </svg>
+                </div>
+
+                <div class="no-data-text">
+                    <h3>No records found</h3>
+                    <p class="muted">This table currently has no records. Try syncing data from Airtable or select a
+                        different table.</p>
+
+                    <div class="actions">
+                        <button mat-raised-button color="primary" *ngIf="selectedBase && selectedTable"
+                            (click)="loadRecords(selectedBase.id, selectedTable.id)">
+                            <mat-icon>refresh</mat-icon>
+                            Load Records
+                        </button>
+                        <button mat-stroked-button color="accent" style="margin-left:8px;" (click)="goToCookies()">
+                            <mat-icon>cookie</mat-icon>
+                            Cookie Setup
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </mat-card-content>
+    </mat-card>
+</div>

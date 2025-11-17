@@ -1,0 +1,250 @@
+.container {
+  /* reduced side padding, increased max width for more content space */
+  padding: 10px 12px;
+  max-width: 100%;
+  margin: 0 auto;
+}
+
+.spacer {
+  flex: 1 1 auto;
+}
+
+.selection-card {
+  margin-bottom: 12px;
+  /* use percentage width to fill most of the viewport while keeping a max cap */
+  width: 95%;
+  max-width: 1400px;
+  margin: 12px auto;
+  padding: 12px;
+}
+
+.loading-message {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 20px;
+  justify-content: center;
+  color: #6b7280;
+  font-size: 14px;
+}
+
+.cookie-panel .help-text {
+  color: rgba(0,0,0,0.7);
+  margin-bottom: 12px;
+}
+
+.divider {
+  text-align: center;
+  margin: 8px 0 16px;
+  color: rgba(0,0,0,0.54);
+  font-weight: 500;
+}
+
+.button-row {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  margin-top: 8px;
+}
+
+.mfa-card {
+  border-left: 4px solid #f44336;
+  margin: 8px 0 4px;
+  background: #fff8f6;
+}
+
+.selection-row {
+  display: flex;
+  gap: 20px;
+  align-items: center;
+  flex-wrap: wrap;
+}
+
+mat-form-field {
+  min-width: 250px;
+}
+
+.loading-card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 40px;
+}
+
+.loading-card p {
+  margin-top: 20px;
+  font-size: 16px;
+}
+
+.grid-card {
+  margin-top: 12px;
+  width: 95%;
+  max-width: 1400px;
+  margin: 12px auto;
+  padding: 0;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+  border-radius: 8px;
+  overflow: hidden;
+
+  mat-card-header {
+    background: #fafbfc;
+    border-bottom: 1px solid #e5e7eb;
+    padding: 12px 16px;
+    margin-bottom: 0;
+
+    mat-card-title {
+      font-size: 13px;
+      color: #6b7280;
+      font-weight: 500;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+  }
+
+  mat-card-content {
+    padding: 0;
+  }
+}
+
+.grid-wrapper {
+  width: 100%;
+  height: 600px;
+}
+.no-data-card {
+  width: 95%;
+  max-width: 1400px;
+  margin: 12px auto;
+  padding: 12px;
+}
+
+.no-data {
+  display: flex;
+  gap: 24px;
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+}
+
+.no-data .illustration { flex: 0 0 160px; }
+.no-data-text { max-width: 520px; }
+.no-data-text h3 { margin: 0 0 8px 0; font-weight: 600; }
+.no-data-text .muted { margin: 0 0 12px 0; color: #6b7280; }
+.no-data .actions { margin-top: 8px; }
+
+.no-selection-card { width: 95%; max-width: 1400px; margin: 12px auto; padding: 12px; }
+
+
+mat-card-header {
+  margin-bottom: 20px;
+}
+
+mat-card-title {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  width: 100%;
+}
+
+// Airtable-style AG Grid customization
+:host ::ng-deep .ag-theme-material {
+  --ag-border-color: #e5e7eb;
+  --ag-header-background-color: #f9fafb;
+  --ag-header-foreground-color: #374151;
+  --ag-row-hover-color: #f0f9ff;
+  --ag-selected-row-background-color: #dbeafe;
+  --ag-font-size: 13px;
+  --ag-font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  
+  // Remove default borders
+  border: none;
+  
+  // Header styling
+  .ag-header {
+    border-bottom: 1px solid #e5e7eb;
+    font-weight: 600;
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+  }
+  
+  .ag-header-cell {
+    padding: 8px 12px;
+    
+    &:hover {
+      background-color: #f3f4f6;
+    }
+  }
+  
+  .ag-header-cell-label {
+    font-weight: 600;
+    color: #374151;
+  }
+  
+  // Row styling
+  .ag-row {
+    border-bottom: 1px solid #e5e7eb;
+    cursor: pointer;
+    
+    &:hover {
+      background-color: #f9fafb !important;
+    }
+  }
+  
+  .ag-cell {
+    padding: 10px 12px;
+    line-height: 1.5;
+    border-right: 1px solid #e5e7eb;
+    
+    &:last-child {
+      border-right: none;
+    }
+  }
+  
+  // Pinned column shadow
+  .ag-cell-first-right-pinned:not(.ag-cell-range-left):not(.ag-cell-range-single-cell) {
+    box-shadow: 2px 0 4px rgba(0, 0, 0, 0.05);
+  }
+  
+  // Pagination styling
+  .ag-paging-panel {
+    border-top: 1px solid #e5e7eb;
+    background: #fafbfc;
+    padding: 8px 16px;
+    font-size: 12px;
+    color: #6b7280;
+  }
+  
+  .ag-paging-button {
+    color: #2563eb;
+    
+    &:hover {
+      background-color: #eff6ff;
+    }
+  }
+  
+  // Remove focus outline
+  .ag-cell:focus,
+  .ag-header-cell:focus {
+    outline: none;
+  }
+  
+  // Scrollbar styling
+  ::-webkit-scrollbar {
+    width: 8px;
+    height: 8px;
+  }
+  
+  ::-webkit-scrollbar-track {
+    background: #f9fafb;
+  }
+  
+  ::-webkit-scrollbar-thumb {
+    background: #d1d5db;
+    border-radius: 4px;
+    
+    &:hover {
+      background: #9ca3af;
+    }
+  }
+}

@@ -1,0 +1,51 @@
+<div class="revision-history-dialog">
+  <div class="dialog-header">
+    <h2>Revision History for {{ data?.recordId || data?.airtableRecordId }}</h2>
+    <button mat-icon-button (click)="close()" class="close-button">
+      <mat-icon>close</mat-icon>
+    </button>
+  </div>
+
+  <div class="dialog-content">
+    <!-- Info Banner -->
+    <div class="info-banner">
+      <mat-icon class="info-icon">info_outline</mat-icon>
+      <div class="info-text">
+        <div class="info-main">You have {{ (data?.changes?.length ?? 0) > 2 ? '2 weeks' : 'limited' }} of revision history.</div>
+        <div class="info-sub">Changes made to data that is syncing in from outside Airtable are hidden.</div>
+      </div>
+    </div>
+
+    <div class="upgrade-banner" *ngIf="data?.lastScraped">
+      <mat-icon class="upgrade-icon">history</mat-icon>
+      <span>Last scraped: {{ data.lastScraped | date:'short' }}</span>
+    </div>
+
+    <!-- Timeline -->
+    <div class="timeline" *ngIf="(data?.changes?.length ?? 0) > 0">
+      <div class="timeline-item" *ngFor="let change of (data?.changes || []); let i = index">
+        <div class="timeline-marker">
+          <div class="avatar">{{ getInitials(change.user || change.authoredBy || 'U') }}</div>
+        </div>
+        <div class="timeline-content">
+          <div class="timeline-header">
+            <span class="edit-text">You edited this record</span>
+            <span class="time-ago">{{ getTimeAgo(change.timestamp || change.createdDate) }}</span>
+          </div>
+          <div class="field-change">
+            <div class="field-name">{{ change.field || change.name || change.issueId || 'FIELD' }}</div>
+            <div class="value-change">
+              <span class="value-badge new-value" *ngIf="change.newValue">{{ change.newValue }}</span>
+              <span class="value-badge old-value" *ngIf="change.oldValue">{{ change.oldValue }}</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div *ngIf="(data?.changes?.length ?? 0) === 0" class="no-history">
+      <mat-icon>history</mat-icon>
+      <p>No revision history available for this record.</p>
+    </div>
+  </div>
+</div>
